@@ -13,6 +13,21 @@
 
 [PR 工作流](../../.github/workflows/pr-checks.yml) · [构建与发布](../构建与发布.md)
 
+<a id="sony-a7m5-hq"></a>
+
+## Windows · 索尼 A7M5 已压缩（HQ）ARW
+
+2026-12-17，`2a96879`，Windows 11 x64（26200），Python 3.12.14，rawpy 0.28.0 / LibRaw 0.22.2。公开样本来自 [raw.pixls.us](https://raw.pixls.us/)，均核对目录 SHA256。
+
+| 检查 | 结果 |
+|---|---|
+| `python -m unittest discover -v -s windows/tests -p "test_*.py"` | 共 179 项，175 项通过，4 项因未构建遥测辅助程序跳过。含 6 项新增的合成 ARW 测试 |
+| `python -m birdlock.cli selftest`、`python windows/BirdLock.pyw --smoketest` | 通过。Qt 离屏启动生成截图 |
+| HQ 全画幅 8846、APS-C 8849 及一张本地 HQ 原片 | 基线两种策略均在打开时失败。修复后两种策略均通过。全画幅读取 7008×4672，APS-C 读取 4608×3072，保留拍摄时间和机型。高分辨率模式提示改用机内预览 |
+| Qt 离屏调用 `AppState`，三张 HQ 合为一组 | 通过。两种策略均完成导入、CPU 分析、保存、关闭和重开工程，来源均为 `embedded`。分别用 libx264 导出 H.264，FFmpeg 回读各 3 帧 |
+| 普通压缩 8847、无损压缩 8845、α1 II 未压缩 7827 | 通过。8847 使用机内预览，8845 和 7827 仍能分别读取机内预览和解码 RAW |
+| 未执行 | Windows 便携包、Mac 实机和跨端工程重开。本次验证不涵盖 HQ 传感器数据解码 |
+
 ## 1.11.0 Windows UTM 验收
 
 2026-11-16，Apple 芯片 Mac（Mac17,9）的 UTM/QEMU，Windows 11 ARM64 24H2（26100.4349），8 vCPU、8 GiB，登录桌面会话，运行 Windows x64 便携包。被测运行时代码与 `46bbecb` 的候选包相同。用 `e202f1d` 修正了 GUI 与工程回归的过期资源断言，补入 `a68cc32` 的更新说明。

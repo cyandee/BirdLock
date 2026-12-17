@@ -2,6 +2,14 @@
 
 这里记录当前任务和下一步。版本历史、已上线状态和历史验收沿用原文档。当前开发验证集中在 [测试矩阵](TEST_MATRIX.md)。[版本记录](../迭代记录.md) · [项目近况](../工作进度.md) · [历史验收](../整批功能验收清单.md)
 
+## Windows · 索尼 A7M5 已压缩（HQ）ARW 导入
+
+2026-12-17，Windows 端在 `codex/sony-a7m5-hq-raw` 完成，基线 `c275943`，交接提交 `2a96879`。
+
+- 当 LibRaw 拒绝打开索尼 ARW 时，`windows/birdlock/core/raw_photo.py` 从 IFD2 读取机内 JPEG，从外层 EXIF 读取方向、拍摄时间和尺寸。高分辨率解码不可用时明确提示已改用机内预览。
+- 工程沿用 `source=embedded`，已保存的 `decoded` 画面仍要求 RAW 解码。未改动依赖、工程格式或 Mac 代码。
+- [Windows 测试记录](TEST_MATRIX.md#sony-a7m5-hq)。Mac 端可用公开样本 8846、8849 复测 ImageIO 读取和 Windows 工程重开时的画面尺寸。
+
 ## 当前任务：1.11.0 本地验收
 
 | 字段 | 内容 |
