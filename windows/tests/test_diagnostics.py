@@ -38,3 +38,21 @@ class DiagnosticBundleTests(unittest.TestCase):
                 entries=[n for n in z.namelist() if n.startswith('updates/')]
                 self.assertEqual(entries,['updates/'+session.name+'/error.log'])
                 self.assertNotIn('sensitive',z.read(entries[0]).decode())
+
+    def test_update_root_is_shared_non_qt_helper(self):
+        import ast
+        from birdlock.core import diagnostics, paths
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            with patch.dict('os.environ', {'LOCALAPPDATA': str(root)}):
+                self.assertEqual(paths.update_root(), root / 'BirdLock' / 'updates')
+            self.assertIs(diagnostics.update_root, paths.update_root)
+            updates_src = (Path(paths.__file__).resolve().parents[1] / 'app' / 'updates.py').read_text(encoding='utf-8')
+            tree = ast.parse(updates_src)
+            local_defs = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'update_root']
+            self.assertEqual(local_defs, [], 'updates.py should import update_root from core.paths instead of redefining it')
+            imported = any(
+                isinstance(n, ast.ImportFrom) and n.module == 'core.paths' and any(a.name == 'update_root' for a in n.names)
+                for n in tree.body
+            )
+            self.assertTrue(imported, 'updates.py should import update_root from core.paths')

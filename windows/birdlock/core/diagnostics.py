@@ -9,7 +9,7 @@ import sys
 import zipfile
 from datetime import datetime
 
-from .paths import data_dir
+from .paths import data_dir, update_root
 
 
 def redact(text):
@@ -46,9 +46,9 @@ def export_bundle(destination):
                     content = stream.read().decode('utf-8', 'replace')
                 bundle.writestr(path.name, redact(content))
             # Only three recent update sessions and explicit log/status files. No archives or keys.
-            update_root=Path(os.environ.get('LOCALAPPDATA',Path.home()))/'BirdLock'/'updates'
-            if update_root.is_dir() and not update_root.is_symlink():
-                sessions=[p for p in update_root.iterdir() if re.fullmatch('[0-9a-f]{32}',p.name) and p.is_dir() and not p.is_symlink()]
+            updates_dir=update_root()
+            if updates_dir.is_dir() and not updates_dir.is_symlink():
+                sessions=[p for p in updates_dir.iterdir() if re.fullmatch('[0-9a-f]{32}',p.name) and p.is_dir() and not p.is_symlink()]
                 for session in sorted(sessions,key=lambda p:p.stat().st_mtime,reverse=True)[:3]:
                     for name in ('state.json','error.log','events.log'):
                         path=session/name
