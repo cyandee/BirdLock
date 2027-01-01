@@ -86,3 +86,7 @@ def ffmpeg_path() -> str | None:
         if cand.exists():
             return str(cand)
     return shutil.which("ffmpeg")
+
+
+def update_root() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA", Path.home())) / "BirdLock" / "updates"

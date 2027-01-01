@@ -7,7 +7,7 @@ from PySide6.QtCore import QProcess,QTimer,Qt,QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QCheckBox,QProgressBar,QApplication,QMessageBox,
                                QListWidget,QListWidgetItem,QInputDialog,QDialogButtonBox)
-from ..core.paths import resource_dir,data_dir,app_dir,FROZEN
+from ..core.paths import resource_dir,data_dir,app_dir,FROZEN,update_root
 from .. import __version__ as VERSION
 from ..core.log import log
 
@@ -101,8 +101,6 @@ class SourcesDialog(QDialog):
     def remove(self):
         if self.list.count()>1:self.list.takeItem(self.list.currentRow());self.refresh()
 
-def update_root():
-    return Path(os.environ.get('LOCALAPPDATA',Path.home()))/'BirdLock'/'updates'
 
 class UpdateDialog(QDialog):
     def __init__(self,state,parent=None,background=False):
